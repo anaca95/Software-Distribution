@@ -86,6 +86,12 @@ def get_data(days):
             data, failed = fetch_data(days), False
         except Exception as exc:
             logger.warning("Consulta GA4 indisponível (%s)", type(exc).__name__)
+            # Detalhe da resposta de permissão apenas nos logs privados do servidor.
+            # Não registra JSON de credenciais, tokens ou cabeçalhos da requisição.
+            from google.api_core.exceptions import PermissionDenied
+            if isinstance(exc, PermissionDenied):
+                detail = str(exc.message).replace("\n", " ").replace("\r", " ")[:2000]
+                logger.warning("GA4 PermissionDenied: %s", detail)
             data, failed = (entry["data"] if entry else None), True
         _cache[days] = {"data": data, "failed": failed, "expires": time.monotonic() + CACHE_SECONDS}
         return data, failed
