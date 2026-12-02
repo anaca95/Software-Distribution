@@ -1,0 +1,6 @@
+dash>=3.0,<4
+plotly>=6.0,<7
+google-analytics-data>=0.18,<1
+google-auth>=2.0,<3
+gunicorn>=23,<24
+tzdata>=2025.1
