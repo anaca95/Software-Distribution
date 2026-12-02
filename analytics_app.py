@@ -99,9 +99,13 @@ def get_data(days):
 
 def figure(title, trace=None, message=None):
     fig = go.Figure(data=[trace] if trace is not None else [])
-    fig.update_layout(title=title, template="plotly_dark", paper_bgcolor="#111c2c",
-                      plot_bgcolor="#111c2c", font={"family": "Arial", "size": 14},
+    fig.update_layout(title=title, template="plotly_white", paper_bgcolor="#ffffff",
+                      plot_bgcolor="#ffffff", font={"family": "Segoe UI, Arial, sans-serif", "size": 14, "color": "#172033"},
+                      colorway=["#2563eb", "#1d4ed8", "#64748b"],
+                      hoverlabel={"bgcolor": "#ffffff", "font_color": "#172033", "bordercolor": "#dbe3ec"},
                       margin={"l": 55, "r": 25, "t": 65, "b": 60}, height=360)
+    fig.update_xaxes(gridcolor="#edf1f5", zerolinecolor="#dbe3ec", automargin=True)
+    fig.update_yaxes(gridcolor="#edf1f5", zerolinecolor="#dbe3ec", automargin=True)
     if message:
         fig.add_annotation(text=message, x=.5, y=.5, xref="paper", yref="paper", showarrow=False)
     return fig
@@ -115,14 +119,93 @@ app = Dash(__name__, title="Stray Cats | Live Analytics", update_title="Atualiza
 server = app.server
 app.index_string = '''<!DOCTYPE html>
 <html lang="pt-BR"><head>{%metas%}<title>{%title%}</title>{%favicon%}{%css%}
-<style>body{margin:0;background:#09111e;color:#edf3fb;font:16px Arial,sans-serif}
-*{box-sizing:border-box}.shell{max-width:1200px;margin:auto;padding:40px 20px}
-h1{font-size:clamp(2rem,5vw,3.5rem);margin:12px 0}p{line-height:1.6;color:#b9c9dd}
-.brand{color:#65dcd1;letter-spacing:.14em}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}
-.metric{background:#111c2c;border:1px solid #28384c;border-radius:14px;padding:20px}
-.metric p{margin:0 0 12px}.metric strong{font-size:1.9rem}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
-.chart{min-width:0;border-radius:14px;overflow:hidden;margin-bottom:20px}
-select{font:inherit;padding:10px;border-radius:8px}#status{min-height:3em}
+<style>
+:root {
+    color-scheme: light;
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --text-main: #172033;
+    --text-secondary: #64748b;
+    --border: #dbe3ec;
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --radius-md: 14px;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text-main);
+    font: 16px "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+}
+.shell { max-width: 1180px; margin: auto; padding: 40px 20px; }
+h1 {
+    color: #0f172a;
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -1.4px;
+    margin: 14px 0 20px;
+}
+p { line-height: 1.7; color: var(--text-secondary); }
+.brand { color: var(--primary); font-weight: 800; font-size: 14px; letter-spacing: 2px; }
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+}
+.metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 22px;
+    min-width: 0;
+}
+.metric p { margin: 0 0 12px; }
+.metric strong { color: var(--primary); font-size: 1.9rem; overflow-wrap: anywhere; }
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 20px;
+}
+.chart {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+label { font-weight: 650; }
+#status { min-height: 3em; font-size: 14px; }
+#period .Select-control {
+    background: var(--surface);
+    border-color: var(--border);
+    border-radius: 8px;
+    min-height: 46px;
+}
+#period .Select-value-label, #period .Select-placeholder { color: var(--text-main); }
+#period .Select-menu-outer {
+    background: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+#period .VirtualizedSelectFocusedOption { background: var(--primary-soft); }
+#period .is-focused > .Select-control {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .16);
+}
+@media (max-width: 720px) {
+    .shell { padding: 28px 14px; }
+    .metrics { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric { padding: 16px; }
+}
+@media (max-width: 350px) { .metrics { grid-template-columns: 1fr; } }
 </style></head><body>{%app_entry%}<footer>{%config%}{%scripts%}{%renderer%}</footer></body></html>'''
 app.layout = html.Main([
     html.Div("STRAY CATS SOFTWARE", className="brand"),
@@ -133,14 +216,14 @@ app.layout = html.Main([
     html.Label("Período", htmlFor="period"),
     dcc.Dropdown(id="period", options=[{"label": f"Últimos {d} dias completos", "value": d}
                                       for d in (7, 30, 90)], value=30, clearable=False,
-                 searchable=False, style={"maxWidth": "340px", "color": "#111", "marginTop": "10px"}),
+                 searchable=False, style={"maxWidth": "340px", "color": "#172033", "marginTop": "10px"}),
     html.P(id="status", role="status"),
     dcc.Loading(html.Div([
         html.Div(id="metrics", className="metrics"),
         dcc.Graph(id="daily", className="chart", config={"displaylogo": False}),
         html.Div([dcc.Graph(id="events", className="chart", config={"displaylogo": False}),
                   dcc.Graph(id="sources", className="chart", config={"displaylogo": False})], className="charts"),
-    ])),
+    ]), color="#2563eb"),
     html.P("Usuários são distintos no período; a soma dos usuários diários pode ser maior. "
            "Visualizações podem incluir visitas repetidas. Eventos medem cliques, não compras. "
            "Origem representa sessões por origem/mídia (10 principais). "
@@ -166,15 +249,15 @@ def update_dashboard(days, _tick):
     cards += [card(label, fmt(data["events"][key]) if key in data["events"] else "—")
               for key, label in EVENTS.items()]
     daily = figure(titles[0], go.Scatter(x=data["dates"], y=data["users"], mode="lines+markers",
-                                       line={"color": "#65dcd1"}, name="Usuários"))
+                                       line={"color": "#2563eb"}, name="Usuários"))
     daily.update_yaxes(rangemode="tozero", dtick=1 if max(data["users"], default=0) < 10 else None)
     counts = data["events"]
     events = figure(titles[1], go.Bar(x=[EVENTS[k] for k in counts], y=list(counts.values()),
-                                    marker_color="#65dcd1"),
+                                    marker_color="#2563eb"),
                     "Nenhum evento retornado no período" if not counts else None)
     rows = list(reversed(data["sources"]))
     sources = figure(titles[2], go.Bar(y=[r[0] for r in rows], x=[r[1] for r in rows],
-                                      orientation="h", marker_color="#8fa8ff"),
+                                      orientation="h", marker_color="#1d4ed8"),
                      "Nenhuma sessão retornada no período" if not rows else None)
     sources.update_yaxes(automargin=True)
     status = f"Consulta: {data['fetched']} · Fuso da propriedade: {data['timezone']}."
